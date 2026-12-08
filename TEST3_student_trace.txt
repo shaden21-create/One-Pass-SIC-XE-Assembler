@@ -1,0 +1,356 @@
+TRACE OF TEST3.txt
+
+REARRANGEMENT REPORT (R1)
+  BAD: moved to just after START
+  X1: moved to just after START
+
+==============================================================================
+Line 1    LOCCTR 0000    TEST3   START   0
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  (empty)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+
+==============================================================================
+Line 2    LOCCTR 0000    BAD     BYTE    X'F0F'
+------------------------------------------------------------------------------
+ERROR (line 2): odd number of hex digits in X'F0F'
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+
+==============================================================================
+Line 3    LOCCTR 0002    X1      RESW    1
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+
+==============================================================================
+Line 4    LOCCTR 0005    A1      LDA     #5
+------------------------------------------------------------------------------
+Object code: 010005
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 5    LOCCTR 0008    A1      STA     X1
+------------------------------------------------------------------------------
+ERROR (line 5): duplicate label A1
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 6    LOCCTR 000B            FOO     X1
+------------------------------------------------------------------------------
+ERROR (line 6): unknown instruction FOO
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 7    LOCCTR 000B            +CLEAR  X
+------------------------------------------------------------------------------
+ERROR (line 7): wrong prefix '+' on format 2 instruction CLEAR
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 8    LOCCTR 000F            &LDA    #5
+------------------------------------------------------------------------------
+ERROR (line 8): format 6 does not allow # or @ ('#5')
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 9    LOCCTR 0012            &STA    X1,X
+------------------------------------------------------------------------------
+ERROR (line 9): format 6 does not allow ,X (indexed) ('X1,X')
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 10   LOCCTR 0015            ADDK    F,5
+------------------------------------------------------------------------------
+ERROR (line 10): format 5 register error: 'F' (allowed: A, X, L, B, S, T)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 11   LOCCTR 0018            SUBK    A,300
+------------------------------------------------------------------------------
+ERROR (line 11): format 5 constant error: '300' (must be 0 to 255)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 12   LOCCTR 001B            LDA     =X'ABC'
+------------------------------------------------------------------------------
+ERROR (line 12): odd number of hex digits in X'ABC'
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005   (open)
+
+==============================================================================
+Line 13   LOCCTR 001E            JEQ     NOWHERE
+------------------------------------------------------------------------------
+Object code: 332000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+  NOWHERE   ----     no       line 13 (001E)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005
+  T00001E03000332000   (open)
+
+==============================================================================
+Line 14   LOCCTR 0021            CLEAR   Q
+------------------------------------------------------------------------------
+ERROR (line 14): bad operand for CLEAR: 'Q'
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+  NOWHERE   ----     no       line 13 (001E)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005
+  T00001E03000332000   (open)
+
+==============================================================================
+Line 15   LOCCTR 0023            +LDA    =C'HI'
+------------------------------------------------------------------------------
+Object code: 03100000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+  NOWHERE   ----     no       line 13 (001E)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =C'HI'      2       ----     no      line 15 (0023)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005
+  T00001E03000332000
+  T0000230400003100000   (open)
+
+==============================================================================
+Line 16   LOCCTR 0027            &STA    =X'05'
+------------------------------------------------------------------------------
+Object code: 0C0000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+  NOWHERE   ----     no       line 13 (001E)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =C'HI'      2       ----     no      line 15 (0023)
+  =X'05'      1       ----     no      line 16 (0027)
+
+RECORDS SO FAR
+  HTEST3 000000000000
+  T00000503000010005
+  T00001E03000332000
+  T00002307000031000000C0000   (open)
+
+==============================================================================
+Line 17   LOCCTR 002A            END     A1
+------------------------------------------------------------------------------
+literal =C'HI' placed at 002A: 4849
+literal =X'05' placed at 002C: 05
+correction for line 15 at 0023: 0310002A  (mask 01F)
+correction for line 16 at 0027: 0C002C  (mask 00F)
+ERROR (line 17): undefined symbol NOWHERE
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  BAD       0000     yes      -
+  X1        0002     yes      -
+  A1        0005     yes      -
+  NOWHERE   ----     no       line 13 (001E)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =C'HI'      2       002A     yes     -
+  =X'05'      1       002C     yes     -
+
+RECORDS SO FAR
+  HTEST3 00000000002D
+  T00000503000010005
+  T00001E03000332000
+  T0000230A000031000000C0000484905
+  T0000230401F0310002A
+  T0000270300F0C002C
+  E000005
+
+==============================================================================
+ERRORS: 11
+  ERROR (line 2): odd number of hex digits in X'F0F'
+  ERROR (line 5): duplicate label A1
+  ERROR (line 6): unknown instruction FOO
+  ERROR (line 7): wrong prefix '+' on format 2 instruction CLEAR
+  ERROR (line 8): format 6 does not allow # or @ ('#5')
+  ERROR (line 9): format 6 does not allow ,X (indexed) ('X1,X')
+  ERROR (line 10): format 5 register error: 'F' (allowed: A, X, L, B, S, T)
+  ERROR (line 11): format 5 constant error: '300' (must be 0 to 255)
+  ERROR (line 12): odd number of hex digits in X'ABC'
+  ERROR (line 14): bad operand for CLEAR: 'Q'
+  ERROR (line 17): undefined symbol NOWHERE

@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIC/XE Assembler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* one color per instruction format */
+    --f1: #EF476F;
+    --f2: #FF9F1C;
+    --f3: #3A86FF;
+    --f4: #8338EC;
+    --f5: #0AA37F;
+    --f6: #00A6C7;
+    --fdata: #5B6B85;
+    --fdir: #A7B0BF;
+
+    /* fields inside an instruction */
+    --flag: #FFBE0B;
+    --addr: #22305E;
+    --reg: #0AA37F;
+    --const: #E76F51;
+    --pad: #CDD4DE;
+
+    --band: #1B1340;
+    --band-2: #2A1F5C;
+    --band-ink: #F3F0FF;
+    --band-muted: #B3A9E0;
+
+    --bg: #F2F0F8;
+    --panel: #FFFFFF;
+    --panel-2: #F7F6FB;
+    --ink: #191530;
+    --muted: #5E5A78;
+    --faint: #A19DB8;
+    --rule: #E2DFEC;
+
+    --corr: #C46A00;
+    --corr-bg: #FFF1DC;
+    --lit: #0A8F6F;
+    --lit-bg: #DDF6EE;
+    --err: #D12E4E;
+    --err-bg: #FFE3E9;
+    --now: #ECE6FF;
+
+    --display: "Bricolage Grotesque", -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --addr: #9DB4FF;
+      --pad: #3B4253;
+      --band: #0F0B26;
+      --band-2: #1D1645;
+      --bg: #141126;
+      --panel: #1D1934;
+      --panel-2: #252042;
+      --ink: #EEEBFA;
+      --muted: #A39EC2;
+      --faint: #6C6790;
+      --rule: #2F2A4F;
+      --corr: #FFB65C;
+      --corr-bg: #3A2A12;
+      --lit: #47D7AE;
+      --lit-bg: #123329;
+      --err: #FF7891;
+      --err-bg: #3D1624;
+      --now: #2E2660;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 15px/1.5 var(--display);
+    display: flex; flex-direction: column;
+  }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--flag); outline-offset: 2px; }
+
+  /* ---------- header band ---------- */
+  .band {
+    background: radial-gradient(120% 180% at 100% 0%, var(--band-2), var(--band) 60%);
+    color: var(--band-ink);
+  }
+  .top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px 24px 14px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+  .logo { display: grid; grid-template-columns: repeat(3, 9px); gap: 3px; }
+  .logo i { width: 9px; height: 9px; border-radius: 2px; }
+  .brand h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand .file { font-family: var(--mono); font-size: 13px; color: var(--band-muted); }
+  .top label.lbl { color: var(--band-muted); font-size: 14px; }
+  select, .btn {
+    height: 38px; border-radius: 10px; padding: 0 14px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: var(--band-ink);
+  }
+  select { min-width: 170px; font-family: var(--mono); font-size: 14px; }
+  select option { color: #191530; }
+  .btn:hover, select:hover { background: rgba(255,255,255,0.16); }
+  .btn.go { background: var(--flag); color: #1B1340; border-color: var(--flag); font-weight: 800; padding: 0 22px; }
+  .btn.go:hover { filter: brightness(1.06); }
+  .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+  .statusline { padding: 0 24px 14px; }
+  .status { display: inline-block; font-size: 13.5px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,0.10); color: var(--band-ink); }
+  .status.ok::before, .status.bad::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+  .status.ok::before { background: #3BE0A9; }
+  .status.bad::before { background: #FF5C7A; }
+
+  .ribbon { display: flex; height: 6px; }
+  .ribbon i { flex: 1; }
+
+  /* ---------- workspace ---------- */
+  .work { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(360px, 460px) 1fr; }
+  .left { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--rule); }
+  .tabs { display: flex; gap: 6px; padding: 12px 14px; border-bottom: 1px solid var(--rule); }
+  .tab { border: 0; background: none; padding: 6px 14px; cursor: pointer; color: var(--muted); border-radius: 999px; font-weight: 600; }
+  .tab:hover { background: var(--panel-2); }
+  .tab[aria-selected="true"] { background: var(--band); color: var(--band-ink); }
+  .pane { flex: 1; min-height: 0; overflow: auto; }
+  .pane[hidden] { display: none; }
+
+  .formats { display: flex; flex-wrap: wrap; gap: 6px 12px; padding: 10px 16px; font-size: 12.5px; color: var(--muted); border-bottom: 1px solid var(--rule); }
+  .formats span { display: inline-flex; align-items: center; gap: 5px; }
+  .formats b { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  .listing { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13.5px; }
+  .listing td { padding: 6px 8px; white-space: pre; border-bottom: 1px solid var(--rule); }
+  .listing tr { cursor: pointer; }
+  .listing tr:hover td { background: var(--panel-2); }
+  .listing td.n { color: var(--faint); text-align: right; width: 3em; box-shadow: inset 5px 0 0 var(--fc); padding-left: 14px; }
+  .listing td.loc { color: var(--fc); font-weight: 600; }
+  .listing td.code { color: var(--muted); }
+  .listing tr.future td { opacity: 0.38; }
+  .listing tr.now td { background: var(--now); }
+  .listing tr.now td.n { color: var(--ink); font-weight: 600; box-shadow: inset 8px 0 0 var(--fc); }
+  .listing tr.has-err td.n { color: var(--err); font-weight: 600; }
+  .listing .fix { display: inline-block; margin-left: 6px; font-family: var(--display); font-size: 11px; font-weight: 600; color: var(--corr); background: var(--corr-bg); border-radius: 999px; padding: 0 7px; }
+
+  .source-wrap { display: flex; flex-direction: column; height: 100%; padding: 14px; gap: 10px; }
+  textarea { flex: 1; min-height: 300px; resize: none; font-family: var(--mono); font-size: 14px; line-height: 1.65; padding: 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel-2); white-space: pre; overflow: auto; }
+  .hint { font-size: 13px; color: var(--muted); margin: 0; }
+
+  .report { padding: 16px 18px; }
+  .report h3 { font-size: 15px; margin: 0 0 10px; font-weight: 800; }
+  .moves { list-style: none; padding: 0; margin: 0 0 20px; }
+  .moves li { padding: 8px 12px; border-radius: 10px; margin-bottom: 6px; background: var(--panel-2); border-left: 5px solid var(--fdir); }
+  .moves li.moved { border-left-color: var(--lit); }
+  .moves li.blocked { border-left-color: var(--err); }
+  .report pre { font-family: var(--mono); font-size: 13.5px; background: var(--panel-2); padding: 14px; border-radius: 12px; margin: 0; }
+
+  /* ---------- right side ---------- */
+  .right { min-height: 0; overflow: auto; padding: 22px 26px 44px; }
+
+  .hero { background: var(--panel); border-radius: 18px; padding: 20px 22px 22px; border-top: 6px solid var(--fc); box-shadow: 0 1px 0 var(--rule), 0 12px 30px -18px rgba(40, 20, 120, 0.35); }
+  .hero-top { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+  .where { color: var(--muted); font-size: 14px; display: flex; align-items: center; gap: 10px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--fc); color: #fff; }
+  .statement { font-family: var(--mono); font-size: 30px; font-weight: 600; letter-spacing: -0.01em; white-space: pre; overflow-x: auto; margin-top: 2px; }
+  .statement .loc { color: var(--fc); margin-right: 1ch; }
+  .controls { display: flex; gap: 6px; margin-left: auto; }
+  .icon { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--rule); background: var(--panel-2); display: grid; place-items: center; cursor: pointer; }
+  .icon:hover { border-color: var(--faint); }
+  .icon svg { width: 18px; height: 18px; }
+  .icon.play { background: var(--band); color: var(--flag); border-color: var(--band); }
+  input[type="range"] { width: 100%; margin: 14px 0 4px; accent-color: var(--fc); }
+
+  /* the instruction anatomy: the memorable bit */
+  .anatomy { display: flex; gap: 4px; margin-top: 16px; }
+  .field { flex-grow: var(--bits); flex-basis: 0; min-width: 34px; border-radius: 10px; padding: 8px 6px 7px; text-align: center; background: var(--c); color: var(--t, #fff); }
+  .field.off { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 2px var(--c); }
+  .field .name { font-size: 12px; font-weight: 600; opacity: 0.9; }
+  .field .bits { font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: 0.08em; margin: 2px 0; word-break: break-all; }
+  .field .val { font-family: var(--mono); font-size: 12.5px; opacity: 0.92; }
+  .explain { margin: 14px 0 0; font-size: 15px; color: var(--ink); }
+  .explain code { font-family: var(--mono); font-size: 14px; background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
+  .explain a { color: var(--corr); font-weight: 600; cursor: pointer; }
+  .no-code { margin-top: 14px; color: var(--muted); }
+
+  .block { margin-top: 26px; }
+  h2 { font-size: 18px; font-weight: 800; margin: 0 0 12px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px; }
+  h2 .count { font-size: 12px; font-weight: 800; min-width: 24px; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--band); color: var(--band-ink); display: inline-grid; place-items: center; }
+
+  .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .events li { padding: 9px 14px; border-radius: 12px; font-family: var(--mono); font-size: 14px; background: var(--panel); display: flex; gap: 10px; align-items: baseline; }
+  .events li .kind { font-family: var(--display); font-size: 12px; font-weight: 800; padding: 1px 9px; border-radius: 999px; flex-shrink: 0; }
+  .events li.code .kind { background: var(--fc); color: #fff; }
+  .events li.correction { background: var(--corr-bg); }
+  .events li.correction .kind { background: var(--corr); color: #fff; }
+  .events li.literal { background: var(--lit-bg); }
+  .events li.literal .kind { background: var(--lit); color: #fff; }
+  .events li.error { background: var(--err-bg); color: var(--err); }
+  .events li.error .kind { background: var(--err); color: #fff; }
+  .events li.none { font-family: var(--display); color: var(--muted); }
+
+  .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--panel); border-radius: 16px; padding: 16px 18px 10px; }
+  .grid { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .grid th { text-align: left; font-weight: 600; color: var(--muted); padding: 4px 10px 8px 0; font-size: 13px; }
+  .grid td { padding: 7px 10px 7px 0; border-top: 1px solid var(--rule); font-family: var(--mono); font-size: 13.5px; vertical-align: top; }
+  .grid td.no { color: var(--faint); }
+  .grid tr.changed td { background: var(--now); }
+  .grid tr.changed td:first-child { box-shadow: inset 4px 0 0 var(--f4); padding-left: 8px; }
+  .grid .empty td { font-family: var(--display); color: var(--muted); }
+  .grid .yes { color: var(--lit); font-weight: 600; }
+  .pending { color: var(--corr); font-weight: 600; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; }
+  .legend span { font-size: 12.5px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+  .records { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .records li { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-radius: 12px; background: var(--panel); font-family: var(--mono); font-size: 15.5px; }
+  .records li.open { background: transparent; box-shadow: inset 0 0 0 2px var(--rule); }
+  .records li.new { box-shadow: inset 0 0 0 2px var(--lit); animation: arrive 0.45s ease-out; }
+  .records .rec { white-space: pre; overflow-x: auto; display: flex; gap: 5px; align-items: center; }
+  .records .tag { margin-left: auto; font-family: var(--display); font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .records li.new .tag { color: var(--lit); }
+  .seg { padding: 1px 6px; border-radius: 6px; }
+  .s-type { background: var(--band); color: var(--band-ink); font-weight: 600; }
+  .s-start { background: color-mix(in srgb, var(--f3) 16%, transparent); color: var(--f3); }
+  .s-len { background: color-mix(in srgb, var(--f4) 16%, transparent); color: var(--f4); }
+  .s-mask { background: color-mix(in srgb, var(--f2) 20%, transparent); color: var(--corr); }
+  .s-name { background: var(--panel-2); }
+  .s-code { padding: 1px 2px; }
+  mark.reloc { background: var(--flag); color: #1B1340; border-radius: 4px; padding: 0 2px; }
+  @keyframes arrive { from { transform: translateX(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .records li.new { animation: none; } }
+
+  .errors { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .errors li { padding: 9px 14px; border-radius: 12px; background: var(--err-bg); color: var(--err); cursor: pointer; font-size: 14px; }
+  .errors li:hover { text-decoration: underline; }
+  .clean { margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--lit-bg); color: var(--lit); font-weight: 600; }
+
+  .empty-state { margin: 40px auto; max-width: 46ch; text-align: center; color: var(--muted); font-size: 16px; }
+  .keys { margin-top: 24px; font-size: 13px; color: var(--muted); }
+  .kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--rule); border-radius: 5px; padding: 0 6px; background: var(--panel); }
+
+  @media (max-width: 1000px) {
+    .work { grid-template-columns: 1fr; }
+    .left { border-right: 0; border-bottom: 1px solid var(--rule); max-height: 45vh; }
+    .tables { grid-template-columns: 1fr; }
+    .statement { font-size: 22px; }
+    .right { padding: 16px; }
+    .top { padding: 12px 16px; }
+    .statusline { padding: 0 16px 12px; }
+    .controls { margin-left: 0; }
+    .anatomy { flex-wrap: wrap; }
+    .field { flex-basis: 30%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="band">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <i style="background:var(--f1)"></i><i style="background:var(--f2)"></i><i style="background:var(--f3)"></i>
+        <i style="background:var(--f4)"></i><i style="background:var(--f5)"></i><i style="background:var(--f6)"></i>
+      </div>
+      <h1>SIC/XE assembler</h1>
+      <span class="file" id="currentName"></span>
+    </div>
+    <label for="fileSelect" class="lbl">Program</label>
+    <select id="fileSelect"></select>
+    <label class="btn" style="display:grid;place-items:center">
+      Open file…
+      <input type="file" id="fileInput" class="file-input" accept=".txt,.asm,text/plain">
+    </label>
+    <button class="btn go" id="assembleBtn">Assemble</button>
+  </header>
+  <div class="statusline"><span class="status" id="status" role="status">Loading…</span></div>
+  <div class="ribbon" aria-hidden="true">
+    <i style="background:var(--f1)"></i><i style="background:var(--f2)"></i><i style="background:var(--f3)"></i>
+    <i style="background:var(--f4)"></i><i style="background:var(--f5)"></i><i style="background:var(--f6)"></i>
+  </div>
+</div>
+
+<main class="work">
+  <aside class="left">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-pane="listingPane">Listing</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="sourcePane">Source</button>
+      <button class="tab" role="tab" aria-selected="false" data-pane="reportPane">Rearrangement</button>
+    </div>
+    <div class="pane" id="listingPane">
+      <div class="formats">
+        <span><b style="background:var(--f1)"></b>Format 1</span>
+        <span><b style="background:var(--f2)"></b>Format 2</span>
+        <span><b style="background:var(--f3)"></b>Format 3</span>
+        <span><b style="background:var(--f4)"></b>Format 4</span>
+        <span><b style="background:var(--f5)"></b>Format 5</span>
+        <span><b style="background:var(--f6)"></b>Format 6</span>
+        <span><b style="background:var(--fdata)"></b>Data</span>
+      </div>
+      <table class="listing"><tbody id="listing"></tbody></table>
+    </div>
+    <div class="pane" id="sourcePane" hidden>
+      <div class="source-wrap">
+        <textarea id="source" spellcheck="false" aria-label="Source program"></textarea>
+        <p class="hint">Edit the program, then press Assemble. Labels start in the first column; other lines start with spaces.</p>
+      </div>
+    </div>
+    <div class="pane" id="reportPane" hidden>
+      <div class="report" id="report"></div>
+    </div>
+  </aside>
+
+  <div class="right">
+    <div class="empty-state" id="empty">Pick a program or open a file, then press Assemble.</div>
+
+    <div id="view" hidden>
+      <div class="hero" id="hero">
+        <div class="hero-top">
+          <div>
+            <div class="where"><span id="where"></span><span class="badge" id="badge"></span></div>
+            <div class="statement" id="statement"></div>
+          </div>
+          <div class="controls">
+            <button class="icon" id="firstBtn" aria-label="First line" title="First line (Home)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 18l-7-6 7-6M6 6v12"/></svg>
+            </button>
+            <button class="icon" id="prevBtn" aria-label="Previous line" title="Previous line (←)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button class="icon play" id="playBtn" aria-label="Play" title="Play (space)">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="icon" id="nextBtn" aria-label="Next line" title="Next line (→)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button class="icon" id="lastBtn" aria-label="Last line" title="Last line (End)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18l7-6-7-6M18 6v12"/></svg>
+            </button>
+          </div>
+        </div>
+        <input type="range" id="slider" min="0" value="0" aria-label="Line">
+        <div id="anatomy"></div>
+      </div>
+
+      <div class="block">
+        <h2>What happened on this line</h2>
+        <ul class="events" id="events"></ul>
+      </div>
+
+      <div class="block tables">
+        <div class="card">
+          <h2>Symbol table <span class="count" id="symCount"></span></h2>
+          <table class="grid">
+            <thead><tr><th>Name</th><th>Address</th><th>Defined</th><th>Waiting</th></tr></thead>
+            <tbody id="symtab"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>Literal table <span class="count" id="litCount"></span></h2>
+          <table class="grid">
+            <thead><tr><th>Literal</th><th>Length</th><th>Address</th><th>Placed</th><th>Waiting</th></tr></thead>
+            <tbody id="littab"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Object program so far</h2>
+        <div class="legend">
+          <span class="s-start">address</span>
+          <span class="s-len">length</span>
+          <span class="s-mask">mask</span>
+          <span style="background:var(--flag);color:#1B1340">digits the loader relocates</span>
+        </div>
+        <ul class="records" id="records"></ul>
+      </div>
+
+      <div class="block">
+        <h2>Errors <span class="count" id="errCount"></span></h2>
+        <div id="errors"></div>
+      </div>
+
+      <p class="keys">Keys: <span class="kbd">←</span> <span class="kbd">→</span> step, <span class="kbd">Home</span> <span class="kbd">End</span> jump, <span class="kbd">Space</span> play.</p>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let result = null, idx = 0, timer = null, fileName = "";
+
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const FMT_COLOR = { "1": "var(--f1)", "2": "var(--f2)", "3": "var(--f3)", "4": "var(--f4)", "5": "var(--f5)", "6": "var(--f6)", "data": "var(--fdata)", "dir": "var(--fdir)" };
+const FMT_NAME = { "1": "Format 1", "2": "Format 2", "3": "Format 3", "4": "Format 4", "5": "Format 5", "6": "Format 6", "data": "Data", "dir": "Directive" };
+const REG_NAME = { 0: "A", 1: "X", 2: "L", 3: "B", 4: "S", 5: "T", 6: "F", 8: "PC", 9: "SW" };
+const hex = (v, d) => ((v & ((1 << (4 * d)) - 1)) >>> 0).toString(16).toUpperCase().padStart(d, "0");
+
+function setStatus(text, kind) {
+  const s = $("status");
+  s.textContent = text;
+  s.className = "status" + (kind ? " " + kind : "");
+}
+
+/* ---------- talking to gui.py ---------- */
+
+async function loadFiles() {
+  try {
+    const d = await (await fetch("/files")).json();
+    const sel = $("fileSelect");
+    sel.innerHTML = "";
+    for (const f of d.files) sel.add(new Option(f, f));
+    if (d.files.includes(d.default)) await openServerFile(d.default);
+    else if (d.files.length) await openServerFile(d.files[0]);
+    else setStatus("No .txt programs in this folder. Use Open file… or type one in the Source tab.");
+  } catch (e) {
+    setStatus("Can't reach the assembler. Is gui.py still running in the terminal?", "bad");
+  }
+}
+
+async function openServerFile(name) {
+  const r = await fetch("/file?name=" + encodeURIComponent(name));
+  const d = await r.json();
+  if (!r.ok) { setStatus(d.error, "bad"); return; }
+  $("source").value = d.text;
+  fileName = name;
+  $("fileSelect").value = name;
+  await assemble();
+}
+
+async function assemble() {
+  stop();
+  if (!fileName) fileName = "PROGRAM.txt";
+  setStatus("Assembling " + fileName + "…");
+  let d;
+  try {
+    const r = await fetch("/assemble", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: fileName, text: $("source").value }),
+    });
+    d = await r.json();
+  } catch (e) {
+    setStatus("Can't reach the assembler. Is gui.py still running in the terminal?", "bad");
+    return;
+  }
+  if (d.crash) { setStatus("The assembler stopped with an error: " + d.crash, "bad"); return; }
+  result = d;
+  idx = 0;
+  $("currentName").textContent = fileName;
+  const n = d.errors.length;
+  setStatus((n ? n + (n === 1 ? " error" : " errors") : "No errors") + ". Saved " + d.saved.join(", ") + ".", n ? "bad" : "ok");
+  renderAll();
+}
+
+/* ---------- helpers ---------- */
+
+const stmtOf = (s) => (s.label.padEnd(8) + s.op.padEnd(8) + s.operand).trimEnd();
+
+function codeOf(step) {
+  const c = step.events.find(e => e[0] === "code");
+  return c ? c[1].replace("Object code: ", "").split(" ")[0] : "";
+}
+
+// Was this line corrected later? -> { step index, code }
+function correctionOf(lineno) {
+  for (let k = 0; k < result.steps.length; k++) {
+    for (const e of result.steps[k].events) {
+      const m = e[0] === "correction" && e[1].match(/^correction for line (\d+) at \w+: (\w+)/);
+      if (m && Number(m[1]) === lineno) return { k, line: result.steps[k].lineno, code: m[2] };
+    }
+  }
+  return null;
+}
+
+/* ---------- drawing ---------- */
+
+function renderAll() {
+  const has = result && result.steps.length > 0;
+  $("empty").hidden = has;
+  $("view").hidden = !has;
+  renderReport();
+  if (!has) {
+    $("listing").innerHTML = "";
+    $("empty").textContent = result && result.errors.length ? result.errors.join(" ") : "Pick a program or open a file, then press Assemble.";
+    return;
+  }
+  $("slider").max = result.steps.length - 1;
+  $("listing").innerHTML = result.steps.map((s, k) => {
+    const err = s.events.some(e => e[0] === "error");
+    const corr = s.events.some(e => e[0] === "correction");
+    return `<tr data-k="${k}" class="${err ? "has-err" : ""}" style="--fc:${FMT_COLOR[s.fmt]}">
+      <td class="n">${s.lineno}</td><td class="loc">${s.locctr}</td><td>${esc(stmtOf(s))}</td>
+      <td class="code">${esc(codeOf(s))}${corr ? '<span class="fix">fixes</span>' : ""}</td></tr>`;
+  }).join("");
+  renderErrors();
+  show(idx);
+}
+
+function renderReport() {
+  if (!result) return;
+  const cls = (r) => r.includes("blocked") ? "blocked" : r.includes(": moved") ? "moved" : "";
+  $("report").innerHTML =
+    `<h3>What moved</h3><ul class="moves">${result.report.map(r => `<li class="${cls(r)}">${esc(r)}</li>`).join("")}</ul>
+     <h3>Rearranged source</h3><pre>${esc(result.rearranged.join("\n"))}</pre>`;
+}
+
+function renderErrors() {
+  const errs = result.errors;
+  $("errCount").textContent = errs.length;
+  $("errCount").hidden = !errs.length;
+  if (!errs.length) { $("errors").innerHTML = `<p class="clean">None. The program assembled cleanly.</p>`; return; }
+  $("errors").innerHTML = `<ul class="errors">${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>`;
+  $("errors").querySelectorAll("li").forEach((li, k) => li.addEventListener("click", () => {
+    const m = errs[k].match(/line (\d+)/);
+    if (!m) return;
+    const t = result.steps.findIndex(s => s.lineno === Number(m[1]));
+    if (t >= 0) { stop(); show(t); }
+  }));
+}
+
+/* The instruction anatomy: split the object code into its fields */
+function fieldsOf(fmt, code) {
+  const bits = [...code].map(h => parseInt(h, 16).toString(2).padStart(4, "0")).join("");
+  const take = (a, b) => bits.slice(a, b);
+  const val = (a, b) => parseInt(bits.slice(a, b), 2);
+  const F = (name, a, b, color, label, opts = {}) => ({ name, bits: take(a, b), n: b - a, color, label, ...opts });
+  const flag = (name, a) => F(name, a, a + 1, "var(--flag)", "", { dark: true, off: bits[a] === "0" });
+
+  if (fmt === "1") return [F("opcode", 0, 8, "var(--f1)", hex(val(0, 8), 2))];
+  if (fmt === "2") return [F("opcode", 0, 8, "var(--f2)", hex(val(0, 8), 2)),
+                           F("r1", 8, 12, "var(--reg)", REG_NAME[val(8, 12)] ?? val(8, 12)),
+                           F("r2", 12, 16, "var(--reg)", REG_NAME[val(12, 16)] ?? val(12, 16))];
+  if (fmt === "5") return [F("opcode", 0, 8, "var(--f5)", hex(val(0, 8), 2)),
+                           F("register", 8, 12, "var(--reg)", REG_NAME[val(8, 12)] ?? val(8, 12)),
+                           F("0000", 12, 16, "var(--pad)", "", { dark: true }),
+                           F("constant", 16, 24, "var(--const)", String(val(16, 24)))];
+  if (fmt === "6") return [F("opcode", 0, 6, "var(--f6)", hex(val(0, 6) << 2, 2)),
+                           F("n i = 00", 6, 8, "var(--pad)", "", { dark: true }),
+                           F("address", 8, 24, "var(--addr)", hex(val(8, 24), 4))];
+  if (fmt === "3" || fmt === "4") {
+    const big = fmt === "4";
+    return [F("opcode", 0, 6, fmt === "4" ? "var(--f4)" : "var(--f3)", hex(val(0, 6) << 2, 2)),
+            flag("n", 6), flag("i", 7), flag("x", 8), flag("b", 9), flag("p", 10), flag("e", 11),
+            F(big ? "address" : "disp", 12, big ? 32 : 24, "var(--addr)", hex(val(12, big ? 32 : 24), big ? 5 : 3))];
+  }
+  // data: one box per byte (at most 8)
+  const out = [];
+  for (let b = 0; b < Math.min(code.length / 2, 8); b++) {
+    out.push(F("byte " + (b + 1), b * 8, b * 8 + 8, "var(--fdata)", code.slice(b * 2, b * 2 + 2)));
+  }
+  return out;
+}
+
+function explainOf(s, code) {
+  const fmt = s.fmt;
+  const bits = [...code].map(h => parseInt(h, 16).toString(2).padStart(4, "0")).join("");
+  const later = correctionOf(s.lineno);
+  const fixNote = later
+    ? ` The address part is dummy zeros for now; it is corrected on <a data-jump="${later.k}">line ${later.line}</a> to <code>${later.code}</code>.`
+    : "";
+  if (fmt === "1") return "Format 1 is just the opcode.";
+  if (fmt === "2") return "Format 2: the opcode, then two registers (4 bits each).";
+  if (fmt === "5") return `Format 5: the whole first byte is the opcode, then the register, four zero bits and the constant <code>${parseInt(code.slice(4), 16)}</code>.`;
+  if (fmt === "6") return `n = i = 0 is how the loader recognises format 6. The last 16 bits are the address <code>${code.slice(2)}</code>.` + fixNote;
+  if (fmt === "4") return `e = 1 makes this format 4, with a 20-bit address <code>${code.slice(3)}</code>.` + fixNote;
+  if (fmt === "3") {
+    const n = bits[6], i = bits[7], x = bits[8], p = bits[10];
+    const mode = n === "0" && i === "1" ? "immediate (#)" : n === "1" && i === "0" ? "indirect (@)" : "simple";
+    let text = `Addressing is ${mode}${x === "1" ? ", indexed (,X)" : ""}. `;
+    let disp = parseInt(code.slice(3), 16);
+    if (p === "1") {
+      if (disp > 2047) disp -= 4096;
+      const pc = parseInt(s.locctr, 16) + 3;
+      if (later) text += "p = 1 means PC-relative." + fixNote;
+      else text += `p = 1 means PC-relative: target = PC + disp = <code>${hex(pc, 4)}</code> ${disp < 0 ? "−" : "+"} <code>${Math.abs(disp)}</code> = <code>${hex(pc + disp, 4)}</code>.`;
+    } else {
+      text += `p = 0, so the 12-bit field is used directly: <code>${disp}</code>.`;
+    }
+    return text;
+  }
+  if (s.op === "WORD") return "WORD: a 3-byte value." + (later ? fixNote : "");
+  return "BYTE: the data bytes, as written.";
+}
+
+function renderAnatomy(s) {
+  const code = codeOf(s);
+  if (!code) {
+    const err = s.events.some(e => e[0] === "error");
+    $("anatomy").innerHTML = `<p class="no-code">${err ? "This line has an error, so it makes no code." : FMT_NAME[s.fmt] === "Directive" ? "A directive: it makes no object code of its own." : "No object code for this line."}</p>`;
+    return;
+  }
+  const boxes = fieldsOf(s.fmt, code).map(f => `
+    <div class="field ${f.off ? "off" : ""}" style="--bits:${f.n};--c:${f.color};${f.dark ? "--t:#1B1340" : ""}">
+      <div class="name">${esc(f.name)}</div>
+      <div class="bits">${f.bits}</div>
+      <div class="val">${esc(f.label)}</div>
+    </div>`).join("");
+  $("anatomy").innerHTML = `<div class="anatomy">${boxes}</div><p class="explain">${explainOf(s, code)}</p>`;
+  $("anatomy").querySelectorAll("a[data-jump]").forEach(a => a.onclick = () => { stop(); show(Number(a.dataset.jump)); });
+}
+
+function recordHTML(rec) {
+  const seg = (cls, text, title) => `<span class="seg s-${cls}" title="${title}">${esc(text)}</span>`;
+  const type = rec[0];
+  if (type === "H") return seg("type", "H", "header") + seg("name", rec.slice(1, 7).replace(/ /g, " "), "program name")
+                         + seg("start", rec.slice(7, 13), "start address") + seg("len", rec.slice(13, 19), "program length");
+  if (type === "E") return seg("type", "E", "end") + seg("start", rec.slice(1), "entry address");
+  const code = rec.slice(12);
+  let k = 0, m = parseInt(rec.slice(9, 12), 16);
+  while (m & 1) { k++; m >>= 1; }
+  const head = code.slice(0, code.length - k), tail = code.slice(code.length - k);
+  return seg("type", "T", "text record") + seg("start", rec.slice(1, 7), "start address")
+       + seg("len", rec.slice(7, 9), "length in bytes") + seg("mask", rec.slice(9, 12), "relocation mask")
+       + `<span class="seg s-code" title="object code">${esc(head)}${tail ? `<mark class="reloc">${esc(tail)}</mark>` : ""}</span>`;
+}
+
+function tableRows(rows, prevRows, cols) {
+  if (!rows.length) return `<tr class="empty"><td colspan="${cols}">Empty</td></tr>`;
+  const before = new Map((prevRows || []).map(r => [r[0], JSON.stringify(r)]));
+  return rows.map(r => {
+    const changed = prevRows && before.get(r[0]) !== JSON.stringify(r);
+    return `<tr class="${changed ? "changed" : ""}">${r.map((v, i) => {
+      let cls = v === "----" || v === "no" ? "no" : v === "yes" ? "yes" : "";
+      if (i === r.length - 1 && v !== "-") cls = "pending";
+      return `<td class="${cls}">${esc(v)}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+}
+
+function show(k) {
+  if (!result || !result.steps.length) return;
+  idx = Math.max(0, Math.min(k, result.steps.length - 1));
+  const s = result.steps[idx];
+  const prev = idx > 0 ? result.steps[idx - 1] : null;
+
+  $("hero").style.setProperty("--fc", FMT_COLOR[s.fmt]);
+  $("view").style.setProperty("--fc", FMT_COLOR[s.fmt]);
+  $("where").textContent = `Line ${s.lineno} of ${result.steps[result.steps.length - 1].lineno}`;
+  $("badge").textContent = FMT_NAME[s.fmt];
+  $("statement").innerHTML = `<span class="loc">${s.locctr}</span>${esc(stmtOf(s))}`;
+  $("slider").value = idx;
+  renderAnatomy(s);
+
+  $("listing").querySelectorAll("tr").forEach(tr => {
+    const n = Number(tr.dataset.k);
+    tr.classList.toggle("now", n === idx);
+    tr.classList.toggle("future", n > idx);
+  });
+  const nowRow = $("listing").querySelector("tr.now");
+  if (nowRow) nowRow.scrollIntoView({ block: "nearest" });
+
+  const KIND = { code: "code", correction: "fix", literal: "literal", error: "error" };
+  $("events").innerHTML = s.events.length
+    ? s.events.map(e => `<li class="${e[0]}"><span class="kind">${KIND[e[0]]}</span><span>${esc(e[1].replace("Object code: ", ""))}</span></li>`).join("")
+    : `<li class="none">Nothing to write for this line.</li>`;
+
+  $("symtab").innerHTML = tableRows(s.symtab, prev && prev.symtab, 4);
+  $("littab").innerHTML = tableRows(s.littab, prev && prev.littab, 5);
+  $("symCount").textContent = s.symtab.length;
+  $("litCount").textContent = s.littab.length;
+
+  const before = prev ? prev.records.length : 0;
+  const items = [`<li><span class="rec">${recordHTML(s.header)}</span><span class="tag">${s.end ? "" : "length filled in at END"}</span></li>`];
+  s.records.forEach((r, i) => {
+    const isNew = i >= before;
+    items.push(`<li class="${isNew ? "new" : ""}"><span class="rec">${recordHTML(r)}</span><span class="tag">${isNew ? "written on this line" : ""}</span></li>`);
+  });
+  if (s.open) items.push(`<li class="open"><span class="rec">${recordHTML(s.open)}</span><span class="tag">open, still filling</span></li>`);
+  if (s.end) items.push(`<li class="${prev && prev.end ? "" : "new"}"><span class="rec">${recordHTML(s.end)}</span><span class="tag"></span></li>`);
+  $("records").innerHTML = items.join("");
+}
+
+/* ---------- controls ---------- */
+
+function stop() {
+  if (timer) { clearInterval(timer); timer = null; }
+  $("playIcon").innerHTML = '<path d="M8 5v14l11-7z"/>';
+  $("playBtn").setAttribute("aria-label", "Play");
+}
+function play() {
+  if (!result || !result.steps.length) return;
+  if (timer) { stop(); return; }
+  if (idx >= result.steps.length - 1) show(0);
+  $("playIcon").innerHTML = '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>';
+  $("playBtn").setAttribute("aria-label", "Pause");
+  timer = setInterval(() => {
+    if (idx >= result.steps.length - 1) { stop(); return; }
+    show(idx + 1);
+  }, 1200);
+}
+
+$("firstBtn").onclick = () => { stop(); show(0); };
+$("prevBtn").onclick = () => { stop(); show(idx - 1); };
+$("nextBtn").onclick = () => { stop(); show(idx + 1); };
+$("lastBtn").onclick = () => { stop(); show(result.steps.length - 1); };
+$("playBtn").onclick = play;
+$("slider").oninput = (e) => { stop(); show(Number(e.target.value)); };
+$("listing").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr");
+  if (tr) { stop(); show(Number(tr.dataset.k)); }
+});
+
+$("assembleBtn").onclick = async () => { await assemble(); selectTab("listingPane"); };
+$("fileSelect").onchange = (e) => openServerFile(e.target.value);
+$("fileInput").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    $("source").value = reader.result;
+    fileName = file.name;
+    const sel = $("fileSelect");
+    if (![...sel.options].some(o => o.value === file.name)) sel.add(new Option(file.name, file.name));
+    sel.value = file.name;
+    await assemble();
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+};
+
+function selectTab(id) {
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", t.dataset.pane === id));
+  document.querySelectorAll(".pane").forEach(p => p.hidden = p.id !== id);
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => selectTab(t.dataset.pane));
+
+document.addEventListener("keydown", (e) => {
+  if (["TEXTAREA", "SELECT", "INPUT"].includes(e.target.tagName)) return;
+  if (!result || !result.steps.length) return;
+  if (e.key === "ArrowRight") { stop(); show(idx + 1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft") { stop(); show(idx - 1); e.preventDefault(); }
+  else if (e.key === "Home") { stop(); show(0); e.preventDefault(); }
+  else if (e.key === "End") { stop(); show(result.steps.length - 1); e.preventDefault(); }
+  else if (e.key === " ") { play(); e.preventDefault(); }
+});
+
+loadFiles();
+</script>
+</body>
+</html>

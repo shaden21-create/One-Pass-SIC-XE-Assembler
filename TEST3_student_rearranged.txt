@@ -1,0 +1,17 @@
+TEST3   START   0
+BAD     BYTE    X'F0F'
+X1      RESW    1
+A1      LDA     #5
+A1      STA     X1
+        FOO     X1
+        +CLEAR  X
+        &LDA    #5
+        &STA    X1,X
+        ADDK    F,5
+        SUBK    A,300
+        LDA     =X'ABC'
+        JEQ     NOWHERE
+        CLEAR   Q
+        +LDA    =C'HI'
+        &STA    =X'05'
+        END     A1

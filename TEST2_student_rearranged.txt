@@ -1,0 +1,10 @@
+TEST2   START   1000
+COUNT   WORD    5
+ONE     WORD    1
+FIRST   LDA     COUNT
+        ADD     ONE
+BIG     RESB    3000
+NEXT    LDA     TAIL
+        RSUB
+TAIL    WORD    7
+        END     FIRST

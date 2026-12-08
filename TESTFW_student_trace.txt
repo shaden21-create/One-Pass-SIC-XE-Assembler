@@ -1,0 +1,424 @@
+TRACE OF TESTFW.txt
+
+REARRANGEMENT REPORT (R1)
+  MSG: moved (already right after START, position unchanged)
+  RESULT: moved (already right after START, position unchanged)
+  PTR: not moved (WORD with a label operand stays in place)
+  PTR2: not moved (WORD with a label operand stays in place)
+
+==============================================================================
+Line 1    LOCCTR 0000    TESTFW  START   0
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  (empty)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+
+==============================================================================
+Line 2    LOCCTR 0000    MSG     BYTE    C'OK'
+------------------------------------------------------------------------------
+Object code: 4F4B
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B   (open)
+
+==============================================================================
+Line 3    LOCCTR 0002    RESULT  RESW    1
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B   (open)
+
+==============================================================================
+Line 4    LOCCTR 0005    PTR     WORD    RESULT
+------------------------------------------------------------------------------
+Object code: 000002  (mask 03F, record cut after it)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+
+==============================================================================
+Line 5    LOCCTR 0008    FIRST   LDA     #5
+------------------------------------------------------------------------------
+Object code: 010005
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T00000803000010005   (open)
+
+==============================================================================
+Line 6    LOCCTR 000B            +STA    RESULT
+------------------------------------------------------------------------------
+Object code: 0F100002  (mask 01F, record cut after it)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+
+==============================================================================
+Line 7    LOCCTR 000F            &LDA    RESULT
+------------------------------------------------------------------------------
+Object code: 000002  (mask 00F, record cut after it)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+
+==============================================================================
+Line 8    LOCCTR 0012            &STA    DONE
+------------------------------------------------------------------------------
+Object code: 0C0000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012030000C0000   (open)
+
+==============================================================================
+Line 9    LOCCTR 0015            ADD     =X'01'
+------------------------------------------------------------------------------
+Object code: 1B2000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012060000C00001B2000   (open)
+
+==============================================================================
+Line 10   LOCCTR 0018            JEQ     DONE
+------------------------------------------------------------------------------
+Object code: 332000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012), line 10 (0018)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012090000C00001B2000332000   (open)
+
+==============================================================================
+Line 11   LOCCTR 001B    PTR2    WORD    DONE
+------------------------------------------------------------------------------
+Object code: 000000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012), line 10 (0018), line 11 (001B)
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T0000120C0000C00001B2000332000000000   (open)
+
+==============================================================================
+Line 12   LOCCTR 001E            FLOAT
+------------------------------------------------------------------------------
+Object code: C0
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012), line 10 (0018), line 11 (001B)
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T0000120D0000C00001B2000332000000000C0   (open)
+
+==============================================================================
+Line 13   LOCCTR 001F            CLEAR   X
+------------------------------------------------------------------------------
+Object code: B410
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012), line 10 (0018), line 11 (001B)
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T0000120F0000C00001B2000332000000000C0B410   (open)
+
+==============================================================================
+Line 14   LOCCTR 0021            ADDK    X,5
+------------------------------------------------------------------------------
+Object code: F81005
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      ----     no       line 8 (0012), line 10 (0018), line 11 (001B)
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012120000C00001B2000332000000000C0B410F81005   (open)
+
+==============================================================================
+Line 15   LOCCTR 0024    DONE    RSUB
+------------------------------------------------------------------------------
+correction for line 8 at 0012: 0C0024  (mask 00F)
+correction for line 10 at 0018: 332009  (mask 000)
+correction for line 11 at 001B: 000024  (mask 03F)
+Object code: 4F0000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      0024     yes      -
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       ----     no      line 9 (0015)
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012120000C00001B2000332000000000C0B410F81005
+  T0000120300F0C0024
+  T00001803000332009
+  T00001B0303F000024
+  T000024030004F0000   (open)
+
+==============================================================================
+Line 16   LOCCTR 0027            LTORG
+------------------------------------------------------------------------------
+literal =X'01' placed at 0027: 01
+correction for line 9 at 0015: 1B200F  (mask 000)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      0024     yes      -
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       0027     yes     -
+
+RECORDS SO FAR
+  HTESTFW000000000000
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012120000C00001B2000332000000000C0B410F81005
+  T0000120300F0C0024
+  T00001803000332009
+  T00001B0303F000024
+  T000024040004F000001
+  T000015030001B200F
+
+==============================================================================
+Line 17   LOCCTR 0028            END     FIRST
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  MSG       0000     yes      -
+  RESULT    0002     yes      -
+  PTR       0005     yes      -
+  FIRST     0008     yes      -
+  DONE      0024     yes      -
+  PTR2      001B     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  =X'01'      1       0027     yes     -
+
+RECORDS SO FAR
+  HTESTFW000000000028
+  T000000020004F4B
+  T0000050303F000002
+  T0000080701F0100050F100002
+  T00000F0300F000002
+  T000012120000C00001B2000332000000000C0B410F81005
+  T0000120300F0C0024
+  T00001803000332009
+  T00001B0303F000024
+  T000024040004F000001
+  T000015030001B200F
+  E000008
+
+==============================================================================
+ERRORS: 0

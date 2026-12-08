@@ -1,0 +1,217 @@
+TRACE OF TEST2.txt
+
+REARRANGEMENT REPORT (R1)
+  COUNT: moved to just after START
+  ONE: moved to just after START
+  BIG: not moved, blocked by line 2 (LDA COUNT), which would be out of format 3 range
+  TAIL: not moved, blocked by line 7 (LDA TAIL), which would be out of format 3 range
+
+==============================================================================
+Line 1    LOCCTR 1000    TEST2   START   1000
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  (empty)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+
+==============================================================================
+Line 2    LOCCTR 1000    COUNT   WORD    5
+------------------------------------------------------------------------------
+Object code: 000005
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T00100003000000005   (open)
+
+==============================================================================
+Line 3    LOCCTR 1003    ONE     WORD    1
+------------------------------------------------------------------------------
+Object code: 000001
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T00100006000000005000001   (open)
+
+==============================================================================
+Line 4    LOCCTR 1006    FIRST   LDA     COUNT
+------------------------------------------------------------------------------
+Object code: 032FF7
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T00100009000000005000001032FF7   (open)
+
+==============================================================================
+Line 5    LOCCTR 1009            ADD     ONE
+------------------------------------------------------------------------------
+Object code: 1B2FF7
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T0010000C000000005000001032FF71B2FF7   (open)
+
+==============================================================================
+Line 6    LOCCTR 100C    BIG     RESB    3000
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+  BIG       100C     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T0010000C000000005000001032FF71B2FF7   (open)
+
+==============================================================================
+Line 7    LOCCTR 1BC4    NEXT    LDA     TAIL
+------------------------------------------------------------------------------
+Object code: 032000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+  BIG       100C     yes      -
+  NEXT      1BC4     yes      -
+  TAIL      ----     no       line 7 (1BC4)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T0010000C000000005000001032FF71B2FF7
+  T001BC403000032000   (open)
+
+==============================================================================
+Line 8    LOCCTR 1BC7            RSUB
+------------------------------------------------------------------------------
+Object code: 4F0000
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+  BIG       100C     yes      -
+  NEXT      1BC4     yes      -
+  TAIL      ----     no       line 7 (1BC4)
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T0010000C000000005000001032FF71B2FF7
+  T001BC4060000320004F0000   (open)
+
+==============================================================================
+Line 9    LOCCTR 1BCA    TAIL    WORD    7
+------------------------------------------------------------------------------
+correction for line 7 at 1BC4: 032003  (mask 000)
+Object code: 000007
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+  BIG       100C     yes      -
+  NEXT      1BC4     yes      -
+  TAIL      1BCA     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000000
+  T0010000C000000005000001032FF71B2FF7
+  T001BC4060000320004F0000
+  T001BC403000032003
+  T001BCA03000000007   (open)
+
+==============================================================================
+Line 10   LOCCTR 1BCD            END     FIRST
+------------------------------------------------------------------------------
+Object code: (none)
+
+SYMTAB
+  Name      Address  Defined  Pending references
+  COUNT     1000     yes      -
+  ONE       1003     yes      -
+  FIRST     1006     yes      -
+  BIG       100C     yes      -
+  NEXT      1BC4     yes      -
+  TAIL      1BCA     yes      -
+
+LITTAB
+  Literal     Length  Address  Placed  Pending references
+  (empty)
+
+RECORDS SO FAR
+  HTEST2 001000000BCD
+  T0010000C000000005000001032FF71B2FF7
+  T001BC4060000320004F0000
+  T001BC403000032003
+  T001BCA03000000007
+  E001006
+
+==============================================================================
+ERRORS: 0
